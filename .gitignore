@@ -27,3 +27,7 @@ dist-ssr
 # cPanel upload bundle (npm run build:cpanel)
 site-cpanel.zip
 site-cpanel-new.zip
+
+# Local careers backend testing (real settings never go in git)
+careers-config.php
+careers-uploads/

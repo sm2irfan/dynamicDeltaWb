@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
+import HeroVideo from '../components/HeroVideo'
 import { Button, Marquee, Section, SectionHeading, Stat } from '../components/ui'
 import { NumberedCard, ProjectMedia, ProjectMeta } from '../components/cards'
 import { capabilities, company, projects, services, stats, values } from '../data/site'
@@ -26,7 +27,9 @@ function Hero() {
   const parallaxRef = useParallax<HTMLDivElement>(40)
 
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden">
+    // Screen height minus the capabilities ticker below (70px = 4.375rem: py-6 + text-sm + borders),
+    // so hero + ticker together fill exactly the first view
+    <section className="relative flex min-h-[calc(100svh-4.375rem)] items-center overflow-hidden">
       <div className="absolute inset-0">
         <div ref={parallaxRef} className="absolute -inset-y-12 inset-x-0">
           <img
@@ -43,36 +46,57 @@ function Hero() {
       {/* Drifting gold glow for bold-corporate depth */}
       <div className="drift pointer-events-none absolute -top-32 right-[-10%] h-[36rem] w-[36rem] rounded-full brand-glow blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[88rem] px-6 pt-32 pb-24 md:px-10">
-        <div className="rise" style={cssVars({ '--rise-delay': '200ms' })}>
-          <span className="eyebrow">
-            Established {company.founded} · Dubai, UAE
-          </span>
+      {/* Laptop & desktop (lg, ≥1024px): two columns — text on the left, a large video
+          window on the right, vertically centred beside the headline — sized so everything
+          fits in the first view. Phones & tablets: unchanged, one column, video under the
+          buttons. */}
+      <div className="relative mx-auto w-full max-w-[88rem] px-6 pt-32 pb-24 md:px-10 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:pb-10">
+        <div>
+          <div className="rise" style={cssVars({ '--rise-delay': '200ms' })}>
+            <span className="eyebrow">
+              Established {company.founded} · Dubai, UAE
+            </span>
+          </div>
+
+          {/* Headline size on lg+ (video beside it): limited by the width left of the video.
+              Its longest line ("for the Emirts.") is ≈ 9 × the font size wide, so
+                font = (container width − 8rem padding & gap − VIDEO_WIDTH) / 9.2
+              and never taller than the height allows ((100vh − 34rem) / 3.12).
+              Between 3rem and 9rem. If VIDEO_WIDTH below changes, change it here too. */}
+          <h1 className="display mt-8 text-4xl text-ink sm:text-6xl md:text-8xl lg:mt-6 lg:text-[length:clamp(3rem,min(calc((min(100vw,88rem)_-_8rem_-_min(50rem,80vh,calc(min(100vw,88rem)_-_40rem)))_/_9.2),calc((100vh_-_34rem)_/_3.12)),9rem)]">
+            {HERO_LINES.map((line, i) => (
+              <span key={i} className="rise" style={cssVars({ '--rise-delay': `${line.delay}ms` })}>
+                <span>{line.content}</span>
+              </span>
+            ))}
+          </h1>
+
+          <div className="reveal is-visible mt-10 max-w-lg lg:mt-8" style={{ transitionDelay: '900ms' }}>
+            <p className="text-lg leading-relaxed text-ink-dim">
+              Two decades of electromechanical, automation and turnkey MEP delivery across the Gulf —
+              built on the promise of{' '}
+              <span className="font-semibold text-ink">
+                quality you deserve, and dependability you can count on.
+              </span>
+            </p>
+
+            <div className="mt-10 flex flex-wrap gap-4">
+              <Button to="/projects">View Our Work</Button>
+              <Button to="/contact" variant="ghost">
+                Start a Project
+              </Button>
+            </div>
+          </div>
         </div>
 
-        <h1 className="display mt-8 text-4xl text-ink sm:text-6xl md:text-8xl lg:text-[7.5rem]">
-          {HERO_LINES.map((line, i) => (
-            <span key={i} className="rise" style={cssVars({ '--rise-delay': `${line.delay}ms` })}>
-              <span>{line.content}</span>
-            </span>
-          ))}
-        </h1>
-
-        <div className="reveal is-visible mt-10 max-w-lg" style={{ transitionDelay: '900ms' }}>
-          <p className="text-lg leading-relaxed text-ink-dim">
-            Two decades of electromechanical, automation and turnkey MEP delivery across the Gulf —
-            built on the promise of{' '}
-            <span className="font-semibold text-ink">
-              quality you deserve, and dependability you can count on.
-            </span>
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Button to="/projects">View Our Work</Button>
-            <Button to="/contact" variant="ghost">
-              Start a Project
-            </Button>
-          </div>
+        {/* VIDEO_WIDTH: min(50rem, 80vh, container − 40rem) — at most 800px and 80% of the
+            screen height, and always leaving the text column at least 32rem (512px) so the
+            paragraph and both buttons fit on one row (40rem = 32rem text + 8rem padding & gap). */}
+        <div
+          className="reveal is-visible mt-12 w-full max-w-xl lg:mt-0 lg:w-[min(50rem,80vh,calc(min(100vw,88rem)_-_40rem))] lg:max-w-none"
+          style={{ transitionDelay: '1100ms' }}
+        >
+          <HeroVideo />
         </div>
       </div>
     </section>
@@ -243,7 +267,7 @@ function FeaturedProjects() {
 
       {/* Offset grid — alternate columns drop to break the rigid rhythm */}
       <div className="mt-20 grid gap-8 md:grid-cols-2 md:gap-12">
-        {projects.slice(0, 4).map((project, i) => (
+        {projects.filter((p) => p.showOnHome !== false).slice(0, 4).map((project, i) => (
           <Reveal
             key={project.id}
             delay={(i % 2) * 120}

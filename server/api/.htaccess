@@ -1,0 +1,7 @@
+# Helper files (_lib.php, _onedrive.php) are included by the endpoints and
+# must never be requested directly. .user.ini holds PHP limits.
+<FilesMatch "^(_|\.user\.ini$)">
+  Require all denied
+</FilesMatch>
+
+Options -Indexes

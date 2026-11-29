@@ -504,6 +504,30 @@ button.brand-gradient:hover::after {
   letter-spacing: 3px;
 }
 
+/* Project photo gallery (see <ProjectGallery>): the overlay fades in; each
+   photo fades up and settles from a slight zoom once it has loaded. */
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+  }
+}
+.gallery-in {
+  animation: gallery-in 0.35s ease-out;
+}
+.gallery-photo {
+  transform: scale(1.02);
+  transition:
+    opacity 0.6s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+}
+.gallery-photo.opacity-100 {
+  transform: none;
+}
+.gallery-thumbs {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -530,7 +554,9 @@ button.brand-gradient:hover::after {
   .drift,
   .drift-alt,
   .footer-bar,
-  .footer-shimmer {
+  .footer-shimmer,
+  .gallery-in,
+  .gallery-photo {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

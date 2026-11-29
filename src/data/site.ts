@@ -1,4 +1,5 @@
 import gasImage from '../assets/images/gas.jpg'
+import { galleries, type GalleryPhoto } from './projectGalleries'
 
 /**
  * Single source of truth for site copy. Swapping in final client-approved
@@ -94,7 +95,37 @@ export const services = [
   },
 ]
 
-export const projects = [
+type ProjectInput = {
+  id: string
+  title: string
+  sector: string
+  location: string
+  /** Completion year; leave '' if not to be shown */
+  year: string
+  scope: string
+  /** Cover photo. Omit when the project has its own photo folder — the first photo is used. */
+  image?: string
+  /** false keeps a project off the Home page's "Selected Work" (still on the Projects page). */
+  showOnHome?: boolean
+}
+
+export type Project = Omit<ProjectInput, 'image'> & {
+  image: string
+  /** Real photos from src/assets/projects/<id>/ (empty for stock-photo projects) */
+  gallery: GalleryPhoto[]
+}
+
+const projectList: ProjectInput[] = [
+  {
+    // Photos: src/assets/projects/kyoto/ — any image added there joins the gallery
+    id: 'kyoto',
+    title: 'Kyoto Residential Building',
+    sector: 'Residential',
+    location: 'Al Barsha South 3, Dubai',
+    year: '',
+    scope: 'Full MEP Package',
+    showOnHome: false,
+  },
   {
     id: 'metropolis',
     title: 'Metropolis Tower',
@@ -150,6 +181,16 @@ export const projects = [
     image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=80',
   },
 ]
+
+/**
+ * Projects with their photo galleries attached. A project whose folder has no
+ * photos yet (and no stock image) is left out until photos are added.
+ */
+export const projects: Project[] = projectList.flatMap((p) => {
+  const gallery = galleries[p.id] ?? []
+  const image = gallery[0]?.card ?? p.image
+  return image ? [{ ...p, image, gallery }] : []
+})
 
 export const stats = [
   { value: 20, suffix: '+', label: 'Years in the Emirates' },

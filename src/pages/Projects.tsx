@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import Reveal from '../components/Reveal'
+import ProjectGallery from '../components/ProjectGallery'
 import { Button, PageHero, Section } from '../components/ui'
 import { ProjectMedia, ProjectMeta } from '../components/cards'
-import { projects } from '../data/site'
+import { projects, type Project } from '../data/site'
 import { pad } from '../lib/utils'
 
 function Projects() {
@@ -11,6 +12,7 @@ function Projects() {
     [],
   )
   const [filter, setFilter] = useState('All')
+  const [viewing, setViewing] = useState<Project | null>(null)
 
   const visible = filter === 'All' ? projects : projects.filter((p) => p.sector === filter)
 
@@ -52,14 +54,36 @@ function Projects() {
               delay={(i % 2) * 100}
               className={i % 2 === 1 ? 'md:mt-20' : ''}
             >
-              <article className="group">
-                <ProjectMedia project={project} scopePanel />
-                <ProjectMeta project={project} as="h2" />
-              </article>
+              {project.gallery.length > 0 ? (
+                // Whole card opens the gallery on click; the button below is the
+                // keyboard / screen-reader control for the same action.
+                <article className="group cursor-pointer" onClick={() => setViewing(project)}>
+                  <ProjectMedia project={project} scopePanel />
+                  <ProjectMeta project={project} as="h2" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setViewing(project)
+                    }}
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-deep"
+                  >
+                    View all {project.gallery.length} {project.gallery.length === 1 ? 'photo' : 'photos'}
+                    <span className="inline-block h-px w-8 bg-brand-deep transition-all duration-500 group-hover:w-14" />
+                  </button>
+                </article>
+              ) : (
+                <article className="group">
+                  <ProjectMedia project={project} scopePanel />
+                  <ProjectMeta project={project} as="h2" />
+                </article>
+              )}
             </Reveal>
           ))}
         </div>
       </Section>
+
+      {viewing && <ProjectGallery project={viewing} onClose={() => setViewing(null)} />}
 
       <Section className="bg-paper-soft text-center">
         <Reveal>

@@ -1,0 +1,14 @@
+# The admin opens at index.php (the site's own .htaccess one level up only
+# lists index.html). _bootstrap.php is include-only.
+DirectoryIndex index.php
+
+<FilesMatch "^(_|\.user\.ini$)">
+  Require all denied
+</FilesMatch>
+
+Options -Indexes
+
+# Keep admin pages out of search engines
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

@@ -1,5 +1,6 @@
-import { useId } from 'react'
-import { Link } from 'react-router-dom'
+import { useId, type MouseEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { getLenis } from '../lib/lenis'
 
 /**
  * The Dynamic Delta spiral, hand-authored from the brand mark.
@@ -46,9 +47,23 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
   const uid = useId().replace(/:/g, '')
   const clipId = `logo-band-${uid}`
   const shineId = `logo-shine-${uid}`
+  const { pathname } = useLocation()
+
+  // Already on Home: a link to "/" wouldn't navigate (so the page wouldn't
+  // move); scroll smoothly back to the top instead.
+  const onClick = (e: MouseEvent) => {
+    if (pathname !== '/') return
+    e.preventDefault()
+    const lenis = getLenis()
+    if (lenis) {
+      lenis.scrollTo(0)
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
 
   return (
-    <Link to="/" aria-label="Dynamic Delta — home" className="logo group block h-17 md:h-21">
+    <Link to="/" onClick={onClick} aria-label="Dynamic Delta — home" className="logo group block h-17 md:h-21">
       <svg
         viewBox="0 0 1200 450"
         className="h-full w-auto aspect-[1200/450]"

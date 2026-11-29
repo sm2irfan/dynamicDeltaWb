@@ -47,14 +47,15 @@ function Navbar() {
               the light scrolled bar, the light Home hero and the open menu all get red. */}
           <Logo onDark={pathname !== '/' && !scrolled && !menuOpen} />
 
-          <nav className="hidden items-center gap-2 rounded-full border border-line bg-surface/80 p-1.5 shadow-sm backdrop-blur-sm lg:flex">
+          {/* Tighter spacing on smaller laptops (1024–1279px) so "Get a Quote" keeps one line */}
+          <nav className="hidden items-center gap-1 rounded-full border border-line bg-surface/80 p-1.5 shadow-sm backdrop-blur-sm lg:flex xl:gap-2">
             {nav.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
+                  `rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-300 xl:px-4 ${
                     isActive ? 'brand-gradient text-paper shadow' : 'text-ink-dim hover:text-ink'
                   }`
                 }
@@ -79,7 +80,7 @@ function Navbar() {
             <Link
               to="/contact"
               data-magnetic
-              className="brand-gradient hidden rounded-full px-5 py-2.5 text-sm font-bold text-paper shadow-[0_10px_25px_-10px_rgba(166,43,31,0.6)] transition-transform duration-300 hover:-translate-y-0.5 md:block"
+              className="brand-gradient hidden shrink-0 rounded-full px-5 py-2.5 text-sm font-bold whitespace-nowrap text-paper shadow-[0_10px_25px_-10px_rgba(166,43,31,0.6)] transition-transform duration-300 hover:-translate-y-0.5 md:block"
             >
               Get a Quote
             </Link>

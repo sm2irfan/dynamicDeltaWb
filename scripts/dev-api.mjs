@@ -14,7 +14,8 @@ import { dirname, join } from 'node:path'
 import { existsSync } from 'node:fs'
 
 const PORT = 8000
-const EXTENSIONS = ['pdo_mysql', 'mysqli', 'fileinfo', 'mbstring', 'curl', 'openssl']
+// gd + exif: project photo uploads (resize, WebP, rotation) in the admin's Projects tab
+const EXTENSIONS = ['pdo_mysql', 'mysqli', 'fileinfo', 'mbstring', 'curl', 'openssl', 'gd', 'exif']
 
 // Locate php.exe and its ext/ folder
 const php = (() => {
@@ -34,9 +35,13 @@ if (existsSync(extDir)) flags.push('-d', `extension_dir=${extDir}`)
 for (const ext of EXTENSIONS) {
   if (!loaded.includes(`\n${ext}`)) flags.push('-d', `extension=${ext}`)
 }
+// Same limits as server/admin/.user.ini (the built-in server ignores .user.ini files)
 flags.push(
-  '-d', 'upload_max_filesize=8M',
-  '-d', 'post_max_size=10M',
+  '-d', 'upload_max_filesize=16M',
+  '-d', 'post_max_size=160M',
+  '-d', 'max_file_uploads=30',
+  '-d', 'memory_limit=384M',
+  '-d', 'max_execution_time=180',
   '-d', 'display_errors=0',
   '-d', 'log_errors=1',
 )
@@ -46,7 +51,9 @@ if (!existsSync('careers-config.php')) {
 }
 
 console.log(`Careers API  → http://localhost:${PORT}/api/jobs.php`)
-console.log(`Admin        → http://localhost:${PORT}/admin/\n`)
+console.log(`Projects API → http://localhost:${PORT}/api/projects.php`)
+console.log(`Admin        → http://localhost:${PORT}/admin/`)
+console.log(`Photos       → server/media/projects/ (served at http://localhost:${PORT}/media/projects/)\n`)
 
 const child = spawn(php, [...flags, '-S', `localhost:${PORT}`, '-t', 'server'], { stdio: 'inherit' })
 child.on('exit', (code) => process.exit(code ?? 0))

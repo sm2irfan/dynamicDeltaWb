@@ -8,8 +8,12 @@
 
 const LIVE_API = 'https://dynamicdelta.net/new/api'
 
-/** Optional override, e.g. VITE_API_BASE=http://localhost:8000/api in .env.local for a fully local test. */
-const OVERRIDE: string | undefined = import.meta.env.VITE_API_BASE
+/**
+ * Optional override, e.g. VITE_API_BASE=http://localhost:8000/api in .env.local for a fully
+ * local test. Only honoured by `npm run dev` — production builds (deploy / cPanel zips) ignore
+ * it, so a leftover .env.local can never point the live site at localhost.
+ */
+const OVERRIDE: string | undefined = import.meta.env.DEV ? import.meta.env.VITE_API_BASE : undefined
 
 export const API_BASE =
   OVERRIDE ||

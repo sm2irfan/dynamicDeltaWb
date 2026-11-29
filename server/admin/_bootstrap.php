@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../api/_lib.php';
 require __DIR__ . '/../api/_onedrive.php';
+require __DIR__ . '/../api/_images.php';
 
 // Never show PHP's raw error (file paths, SQL) in the browser: log it and
 // show a plain message instead. Check cPanel → Errors for the details.
@@ -175,10 +176,13 @@ function page_header(string $title): void
         $link = static fn(string $href, string $label): string => sprintf(
             '<a href="%s"%s>%s</a>',
             $href,
-            ($current === $href || ($href === 'index.php' && $current === 'job-edit.php')) ? ' class="active"' : '',
+            ($current === $href
+                || ($href === 'index.php' && $current === 'job-edit.php')
+                || ($href === 'projects.php' && $current === 'project-edit.php')) ? ' class="active"' : '',
             $label
         );
-        $nav = '<nav>' . $link('index.php', 'Jobs') . $link('applications.php', 'Applications') . '</nav>'
+        $nav = '<nav>' . $link('index.php', 'Jobs') . $link('applications.php', 'Applications')
+            . $link('projects.php', 'Projects') . $link('home.php', 'Home page') . '</nav>'
             . '<form method="post" action="logout.php" class="logout">' . csrf_field()
             . '<span>' . h($_SESSION['admin_name'] ?? '') . '</span><button type="submit">Log out</button></form>';
     }
@@ -229,6 +233,24 @@ function page_header(string $title): void
   .badge.on, .badge.uploaded, .badge.shortlisted { background:#dff3e5; color:var(--ok); }
   .badge.failed, .badge.rejected { background:#fbe3e0; color:var(--red); }
   .badge.pending, .badge.new { background:#fff3cd; color:var(--warn); }
+  .hero-preview { position:relative; border-radius:14px; overflow:hidden; background:#f1ead9; }
+  .hero-preview img { display:block; width:100%; max-height:380px; object-fit:cover; }
+  .hero-preview .badge { position:absolute; top:12px; left:12px; }
+  img.thumb, .thumb.empty { display:block; width:72px; height:54px; object-fit:cover; border-radius:8px; background:#f1ead9; }
+  .thumb.empty { display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--dim); }
+  .dropzone { display:flex; flex-direction:column; align-items:center; gap:6px; margin:0; padding:34px 20px; border:2px dashed var(--line); border-radius:14px; text-align:center; cursor:pointer; background:#fdfbf6; transition:border-color .2s, background .2s; }
+  .dropzone:hover, .dropzone.over { border-color:var(--red-lit); background:#fbefed; }
+  .dropzone input[type=file] { position:absolute; width:1px; height:1px; opacity:0; }
+  .dropzone .uploading { display:none; color:var(--red); font-weight:700; }
+  .dropzone.busy .uploading { display:block; }
+  .dropzone.busy { pointer-events:none; opacity:.8; }
+  .photo-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; margin-top:16px; }
+  .photo { position:relative; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .photo.cover { border-color:var(--red-lit); box-shadow:0 0 0 2px #f6d5d0; }
+  .photo img { display:block; width:100%; height:150px; object-fit:contain; background:#f1ead9; }
+  .photo .cover-badge { position:absolute; top:8px; left:8px; }
+  .photo-actions { display:flex; flex-wrap:wrap; gap:4px; padding:8px; margin:0; }
+  .photo-actions button[disabled] { opacity:.35; cursor:default; }
   .error-reason { margin:6px 0; max-width:280px; font-size:12px; line-height:1.4; color:var(--red); }
   .flash { padding:12px 16px; border-radius:10px; margin-bottom:16px; background:#dff3e5; color:var(--ok); font-weight:600; }
   .flash.error { background:#fbe3e0; color:var(--red); }

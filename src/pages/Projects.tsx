@@ -2,14 +2,20 @@ import { useMemo, useState } from 'react'
 import Reveal from '../components/Reveal'
 import ProjectGallery from '../components/ProjectGallery'
 import { Button, PageHero, Section } from '../components/ui'
-import { ProjectMedia, ProjectMeta } from '../components/cards'
-import { projects, type Project } from '../data/site'
+import { ProjectCardSkeleton, ProjectMedia, ProjectMeta } from '../components/cards'
+import type { Project } from '../data/site'
+import { useProjects } from '../hooks/useProjects'
 import { pad } from '../lib/utils'
 
 function Projects() {
+  const projectsState = useProjects()
+  const projects = useMemo(
+    () => (projectsState.status === 'ready' ? projectsState.projects : []),
+    [projectsState],
+  )
   const sectors = useMemo(
     () => ['All', ...Array.from(new Set(projects.map((p) => p.sector)))],
-    [],
+    [projects],
   )
   const [filter, setFilter] = useState('All')
   const [viewing, setViewing] = useState<Project | null>(null)
@@ -47,6 +53,9 @@ function Projects() {
         </Reveal>
 
         <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-12">
+          {projectsState.status === 'loading' &&
+            [0, 1, 2, 3].map((i) => <ProjectCardSkeleton key={i} offset={i % 2 === 1} />)}
+
           {visible.map((project, i) => (
             <Reveal
               // Re-key on the filter so cards re-animate when the set changes
@@ -55,22 +64,22 @@ function Projects() {
               className={i % 2 === 1 ? 'md:mt-20' : ''}
             >
               {project.gallery.length > 0 ? (
-                // Whole card opens the gallery on click; the button below is the
-                // keyboard / screen-reader control for the same action.
-                <article className="group cursor-pointer" onClick={() => setViewing(project)}>
+                // The whole card opens the photo gallery — by click, or Enter/Space for keyboard users
+                <article
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open photos of ${project.title}`}
+                  onClick={() => setViewing(project)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setViewing(project)
+                    }
+                  }}
+                  className="group cursor-pointer rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
+                >
                   <ProjectMedia project={project} scopePanel />
                   <ProjectMeta project={project} as="h2" />
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setViewing(project)
-                    }}
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-deep"
-                  >
-                    View all {project.gallery.length} {project.gallery.length === 1 ? 'photo' : 'photos'}
-                    <span className="inline-block h-px w-8 bg-brand-deep transition-all duration-500 group-hover:w-14" />
-                  </button>
                 </article>
               ) : (
                 <article className="group">

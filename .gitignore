@@ -31,3 +31,4 @@ site-cpanel-new.zip
 # Local careers backend testing (real settings never go in git)
 careers-config.php
 careers-uploads/
+server/media/

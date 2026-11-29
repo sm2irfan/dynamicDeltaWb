@@ -22,8 +22,9 @@ Options -Indexes
 # Built files in /assets have content hashes in their names, so they can be
 # cached for a year; index.html must always be re-checked to pick up deploys.
 <IfModule mod_headers.c>
-  # Only hashed names like index-SXPxC_s0.js (Vite adds an 8-char hash)
-  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|jpg|jpeg|png|webp|svg|woff2?)$">
+  # Only hashed names like index-SXPxC_s0.js (Vite adds an 8-char hash).
+  # Includes videos, so returning visitors play the hero video from their own cache.
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|jpg|jpeg|png|webp|svg|woff2?|mp4|webm)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   <FilesMatch "\.html$">

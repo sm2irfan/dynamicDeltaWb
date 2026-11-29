@@ -107,6 +107,8 @@ type ProjectInput = {
   image?: string
   /** false keeps a project off the Home page's "Selected Work" (still on the Projects page). */
   showOnHome?: boolean
+  /** Optional text shown in the photo gallery */
+  description?: string | null
 }
 
 export type Project = Omit<ProjectInput, 'image'> & {

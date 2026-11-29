@@ -95,7 +95,15 @@ function ProjectGallery({
             {project.sector} · {project.scope}
           </p>
           <h2 className="display mt-2 truncate text-2xl sm:text-4xl">{project.title}</h2>
-          <p className="mt-1 text-sm text-paper/60">{project.location}</p>
+          <p className="mt-1 text-sm text-paper/60">
+            {project.location}
+            {project.year ? ` · ${project.year}` : ''}
+          </p>
+          {project.description && (
+            <p className="mt-2 hidden max-w-2xl text-sm leading-relaxed text-paper/75 md:line-clamp-2">
+              {project.description}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-4">
           <span className="font-mono text-sm text-paper/70 tabular-nums">

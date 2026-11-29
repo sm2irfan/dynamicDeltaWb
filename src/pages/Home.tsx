@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import HeroVideo from '../components/HeroVideo'
 import { Button, Marquee, Section, SectionHeading, Stat } from '../components/ui'
-import { NumberedCard, ProjectMedia, ProjectMeta } from '../components/cards'
-import { capabilities, company, projects, services, stats, values } from '../data/site'
+import { NumberedCard, ProjectCardSkeleton, ProjectMedia, ProjectMeta } from '../components/cards'
+import { capabilities, company, services, stats, values } from '../data/site'
+import { useProjects } from '../hooks/useProjects'
+import { useHomeHero } from '../lib/siteApi'
 import { cssVars } from '../lib/utils'
 import { useParallax } from '../hooks/useParallax'
 
@@ -25,6 +27,10 @@ const HERO_LINES = [
 
 function Hero() {
   const parallaxRef = useParallax<HTMLDivElement>(40)
+  // Background picture chosen in the admin page ("Home page" tab); null while undecided
+  const heroImage = useHomeHero()
+  // Which picture has finished loading — so a newly chosen one also fades in instead of popping
+  const [loadedHero, setLoadedHero] = useState<string | null>(null)
 
   return (
     // Screen height minus the capabilities ticker below (70px = 4.375rem: py-6 + text-sm + borders),
@@ -32,11 +38,21 @@ function Hero() {
     <section className="relative flex min-h-[calc(100svh-4.375rem)] items-center overflow-hidden">
       <div className="absolute inset-0">
         <div ref={parallaxRef} className="absolute -inset-y-12 inset-x-0">
-          <img
-            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=80"
-            alt=""
-            className="ken-burns h-full w-full object-cover"
-          />
+          {heroImage && (
+            // Phones load the ~1200px version, larger screens the ~2400px one; fades in once loaded
+            <img
+              key={heroImage.full}
+              src={heroImage.full}
+              srcSet={`${heroImage.medium} 1200w, ${heroImage.full} 2400w`}
+              sizes="100vw"
+              alt=""
+              fetchPriority="high"
+              onLoad={() => setLoadedHero(heroImage.full)}
+              className={`ken-burns h-full w-full object-cover transition-opacity duration-700 ${
+                loadedHero === heroImage.full ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
         </div>
         {/* Light wash: solid behind the text on the left, fading out so the photo shows on the right */}
         <div className="absolute inset-0 bg-gradient-to-r from-paper/95 via-paper/75 to-transparent" />
@@ -46,11 +62,12 @@ function Hero() {
       {/* Drifting gold glow for bold-corporate depth */}
       <div className="drift pointer-events-none absolute -top-32 right-[-10%] h-[36rem] w-[36rem] rounded-full brand-glow blur-3xl" />
 
-      {/* Laptop & desktop (lg, ≥1024px): two columns — text on the left, a large video
-          window on the right, vertically centred beside the headline — sized so everything
-          fits in the first view. Phones & tablets: unchanged, one column, video under the
-          buttons. */}
-      <div className="relative mx-auto w-full max-w-[88rem] px-6 pt-32 pb-24 md:px-10 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:pb-10">
+      {/* Laptop & desktop in landscape (lg:landscape — ≥1024px wide and wider than tall):
+          two columns — text on the left, a large video window on the right, vertically
+          centred beside the headline — sized so everything fits in the first view.
+          Portrait screens (e.g. iPad Pro held upright) and phones: one column, video under
+          the buttons; on tablets the video is wider (md:max-w-2xl) to fill the tall screen. */}
+      <div className="relative mx-auto w-full max-w-[88rem] px-6 pt-32 pb-24 md:px-10 lg:landscape:grid lg:landscape:grid-cols-[minmax(0,1fr)_auto] lg:landscape:items-center lg:landscape:gap-12 lg:landscape:pb-10">
         <div>
           <div className="rise" style={cssVars({ '--rise-delay': '200ms' })}>
             <span className="eyebrow">
@@ -63,7 +80,7 @@ function Hero() {
                 font = (container width − 8rem padding & gap − VIDEO_WIDTH) / 9.2
               and never taller than the height allows ((100vh − 34rem) / 3.12).
               Between 3rem and 9rem. If VIDEO_WIDTH below changes, change it here too. */}
-          <h1 className="display mt-8 text-4xl text-ink sm:text-6xl md:text-8xl lg:mt-6 lg:text-[length:clamp(3rem,min(calc((min(100vw,88rem)_-_8rem_-_min(50rem,80vh,calc(min(100vw,88rem)_-_40rem)))_/_9.2),calc((100vh_-_34rem)_/_3.12)),9rem)]">
+          <h1 className="display mt-8 text-4xl text-ink sm:text-6xl md:text-8xl lg:landscape:mt-6 lg:landscape:text-[length:clamp(3rem,min(calc((min(100vw,88rem)_-_8rem_-_min(50rem,80vh,calc(min(100vw,88rem)_-_40rem)))_/_9.2),calc((100vh_-_34rem)_/_3.12)),9rem)]">
             {HERO_LINES.map((line, i) => (
               <span key={i} className="rise" style={cssVars({ '--rise-delay': `${line.delay}ms` })}>
                 <span>{line.content}</span>
@@ -71,7 +88,7 @@ function Hero() {
             ))}
           </h1>
 
-          <div className="reveal is-visible mt-10 max-w-lg lg:mt-8" style={{ transitionDelay: '900ms' }}>
+          <div className="reveal is-visible mt-10 max-w-lg lg:landscape:mt-8" style={{ transitionDelay: '900ms' }}>
             <p className="text-lg leading-relaxed text-ink-dim">
               Two decades of electromechanical, automation and turnkey MEP delivery across the Gulf —
               built on the promise of{' '}
@@ -93,7 +110,7 @@ function Hero() {
             screen height, and always leaving the text column at least 32rem (512px) so the
             paragraph and both buttons fit on one row (40rem = 32rem text + 8rem padding & gap). */}
         <div
-          className="reveal is-visible mt-12 w-full max-w-xl lg:mt-0 lg:w-[min(50rem,80vh,calc(min(100vw,88rem)_-_40rem))] lg:max-w-none"
+          className="reveal is-visible mt-12 w-full max-w-xl md:max-w-2xl lg:landscape:mt-0 lg:landscape:w-[min(50rem,80vh,calc(min(100vw,88rem)_-_40rem))] lg:landscape:max-w-none"
           style={{ transitionDelay: '1100ms' }}
         >
           <HeroVideo />
@@ -250,6 +267,11 @@ function ServicesIndex() {
 /* ------------------------------- Projects ------------------------------- */
 
 function FeaturedProjects() {
+  // Projects marked "On Home" in the admin page (first 4); built-in ones if the API is unreachable
+  const projectsState = useProjects()
+  const featured =
+    projectsState.status === 'ready' ? projectsState.projects.filter((p) => p.showOnHome !== false).slice(0, 4) : []
+
   return (
     <Section>
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -267,7 +289,9 @@ function FeaturedProjects() {
 
       {/* Offset grid — alternate columns drop to break the rigid rhythm */}
       <div className="mt-20 grid gap-8 md:grid-cols-2 md:gap-12">
-        {projects.filter((p) => p.showOnHome !== false).slice(0, 4).map((project, i) => (
+        {projectsState.status === 'loading' &&
+          [0, 1, 2, 3].map((i) => <ProjectCardSkeleton key={i} offset={i % 2 === 1} />)}
+        {featured.map((project, i) => (
           <Reveal
             key={project.id}
             delay={(i % 2) * 120}

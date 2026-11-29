@@ -19,6 +19,11 @@ return [
     // Where CVs are kept on the server (outside public_html). Created automatically.
     'upload_dir' => '/home4/dynamicd/careers-uploads',
 
+    // Project photos uploaded in the admin page. Public (inside public_html) but OUTSIDE the
+    // site's /new folder, so uploading a new website zip never deletes them.
+    'media_dir' => '/home4/dynamicd/public_html/media/projects',
+    'media_url' => 'https://dynamicdelta.net/media/projects',
+
     // Websites allowed to load jobs / send applications from another address
     'allowed_origins' => [
         'https://dynamicdelta.net',

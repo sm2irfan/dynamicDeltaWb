@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import mepVideo from '../assets/Dynamic_Delta_MEP_Inside.mp4'
+// 720p web copy (3.1 MB) of the 1080p original (Dynamic_Delta_MEP_Inside.mp4, 13.9 MB) —
+// same picture in this window size, ~4.5× faster to download. Re-create it after
+// replacing the original with:
+//   ffmpeg -i Dynamic_Delta_MEP_Inside.mp4 -vf "scale=1280:-2:flags=lanczos" -c:v libx264
+//          -preset slow -tune animation -crf 26 -profile:v high -level 4.0 -pix_fmt yuv420p
+//          -r 30 -an -movflags +faststart Dynamic_Delta_MEP_Inside_720p.mp4
+import mepVideo from '../assets/Dynamic_Delta_MEP_Inside_720p.mp4'
 
 /**
  * Looping video window for the Home hero. Muted (the clip has no sound), so

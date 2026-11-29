@@ -46,19 +46,20 @@ export function ProjectMedia({
   project: Project
   scopePanel?: boolean
 }) {
-  const previews = project.gallery.length > 1 ? project.gallery.slice(0, PREVIEW_PHOTOS).map((p) => p.card) : [project.image]
+  const hasPhotos = project.gallery.length > 0
+  const previewCount = Math.min(project.gallery.length, PREVIEW_PHOTOS)
   const [hovering, setHovering] = useState(false)
   const [shown, setShown] = useState(0)
 
   // Cycle while hovered; return to the cover when the pointer leaves
   useEffect(() => {
-    if (!hovering || previews.length < 2) {
+    if (!hovering || previewCount < 2) {
       setShown(0)
       return
     }
-    const timer = window.setInterval(() => setShown((i) => (i + 1) % previews.length), PREVIEW_INTERVAL_MS)
+    const timer = window.setInterval(() => setShown((i) => (i + 1) % previewCount), PREVIEW_INTERVAL_MS)
     return () => window.clearInterval(timer)
-  }, [hovering, previews.length])
+  }, [hovering, previewCount])
 
   return (
     <div
@@ -66,36 +67,53 @@ export function ProjectMedia({
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
-      <div className="h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
-        {previews.map((src, i) => (
+      {hasPhotos ? (
+        // Real project photos are often tall (portrait), unlike the wide card. Show each one
+        // whole — object-contain, never cropped — centred on a soft blurred copy of itself
+        // that fills the rest of the card.
+        <div className="h-full w-full">
+          {project.gallery.slice(0, PREVIEW_PHOTOS).map((photo, i) => (
+            <div
+              key={photo.card}
+              aria-hidden={i === 0 ? undefined : true}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                i === shown ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <img
+                src={photo.thumb}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-90 saturate-125"
+              />
+              <img
+                src={photo.card}
+                alt={i === 0 ? project.title : ''}
+                loading="lazy"
+                decoding="async"
+                className="relative h-full w-full object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
           <img
-            key={src}
-            src={src}
-            alt={i === 0 ? project.title : ''}
-            aria-hidden={i === 0 ? undefined : true}
+            src={project.image}
+            alt={project.title}
             loading="lazy"
             decoding="async"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
-              i === shown ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="absolute inset-0 h-full w-full object-cover"
           />
-        ))}
-      </div>
+        </div>
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-ink/0 to-ink/0 transition-opacity duration-700 group-hover:opacity-0" />
 
       <span className="absolute top-6 left-6 rounded-full bg-paper/90 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-ink shadow-lg backdrop-blur-sm">
         {project.sector}
       </span>
 
-      {project.gallery.length > 1 && (
-        <span className="absolute top-6 right-6 inline-flex items-center gap-2 rounded-full bg-ink/75 px-4 py-1.5 text-xs font-bold text-paper shadow-lg backdrop-blur-sm">
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <circle cx="12" cy="13" r="3.5" />
-          </svg>
-          {project.gallery.length} photos
-        </span>
-      )}
 
       {scopePanel && (
         <div className="absolute inset-x-0 bottom-0 translate-y-full rounded-b-3xl bg-ink/90 px-6 py-5 backdrop-blur-sm transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0">
@@ -103,6 +121,17 @@ export function ProjectMedia({
           <p className="mt-1 text-sm text-paper">{project.scope}</p>
         </div>
       )}
+    </div>
+  )
+}
+
+/** Shown while projects load, so the grid keeps its shape instead of jumping. */
+export function ProjectCardSkeleton({ offset = false }: { offset?: boolean }) {
+  return (
+    <div className={`animate-pulse ${offset ? 'md:mt-20' : ''}`}>
+      <div className="aspect-[4/3] rounded-3xl bg-paper-soft" />
+      <div className="mt-6 h-7 w-2/3 rounded-full bg-paper-soft" />
+      <div className="mt-3 h-4 w-1/3 rounded-full bg-paper-soft" />
     </div>
   )
 }

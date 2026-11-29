@@ -20,6 +20,9 @@
   </defs>
 
   
+  <!-- White fill inside the small circle of the ring -->
+  <circle cx="226" cy="171" r="69" fill="#FFFFFF" />
+
   <path class="brand-red" fill-rule="evenodd" d="
     M 235, 38
     A 112,112 0 1,0 235, 262

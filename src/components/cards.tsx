@@ -1,10 +1,20 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { pad } from '../lib/utils'
 import type { Project } from '../data/site'
 
-/** How many gallery photos the card cycles through on hover, and how fast. */
-const PREVIEW_PHOTOS = 5
-const PREVIEW_INTERVAL_MS = 1400
+/**
+ * Project card slideshow: how many photos it cycles through, how long each
+ * stays, and how long the cross-fade takes. While a photo is showing it slowly
+ * zooms in ("Ken Burns"), then the next one fades in over it.
+ */
+const SLIDESHOW_PHOTOS = 8
+const SLIDE_MS = 4000
+const FADE_MS = 1400
+/** How far a photo drifts in while it's on screen (1.08 = 8% closer). */
+const KEN_BURNS_SCALE = 1.08
+
+/** Small, stable per-project delay so cards on the same page don't all change at once. */
+const staggerMs = (id: string) => [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 2200
 
 /* ---------------------------- Numbered card ----------------------------- */
 
@@ -36,8 +46,10 @@ export function NumberedCard({
 
 /**
  * Image, sector badge, and — optionally — a scope panel that rises on hover.
- * Projects with a photo gallery also show a photo count, and on hover the
- * card slowly cross-fades through the first few photos as a preview.
+ * Projects with several photos play a slideshow on their own (no hover needed):
+ * each photo slowly zooms in, then the next cross-fades over it. It only runs
+ * while the card is on screen and the tab is visible, and not at all for
+ * visitors who prefer reduced motion (they see the cover photo).
  */
 export function ProjectMedia({
   project,
@@ -47,38 +59,89 @@ export function ProjectMedia({
   scopePanel?: boolean
 }) {
   const hasPhotos = project.gallery.length > 0
-  const previewCount = Math.min(project.gallery.length, PREVIEW_PHOTOS)
-  const [hovering, setHovering] = useState(false)
+  const slides = project.gallery.slice(0, SLIDESHOW_PHOTOS)
+  const slideCount = slides.length
   const [shown, setShown] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  // Mouse over the card: hold the current photo so the Scope panel can be read
+  const [paused, setPaused] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
 
-  // Cycle while hovered; return to the cover when the pointer leaves
+  // Play only while on screen and the tab is visible
   useEffect(() => {
-    if (!hovering || previewCount < 2) {
-      setShown(0)
-      return
+    const box = boxRef.current
+    if (!box || slideCount < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let onScreen = false
+    const update = () => setPlaying(onScreen && document.visibilityState === 'visible')
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting
+        update()
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(box)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
     }
-    const timer = window.setInterval(() => setShown((i) => (i + 1) % previewCount), PREVIEW_INTERVAL_MS)
-    return () => window.clearInterval(timer)
-  }, [hovering, previewCount])
+  }, [slideCount])
+
+  // Advance every SLIDE_MS, after a small per-project delay
+  useEffect(() => {
+    if (!playing || paused) return
+    let interval = 0
+    const start = window.setTimeout(() => {
+      setShown((i) => (i + 1) % slideCount)
+      interval = window.setInterval(() => setShown((i) => (i + 1) % slideCount), SLIDE_MS)
+    }, SLIDE_MS - FADE_MS + staggerMs(project.id))
+    return () => {
+      window.clearTimeout(start)
+      window.clearInterval(interval)
+    }
+  }, [playing, paused, slideCount, project.id])
 
   return (
     <div
+      ref={boxRef}
       className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-paper-soft"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
       {hasPhotos ? (
         // Real project photos are often tall (portrait), unlike the wide card. Show each one
         // whole — object-contain, never cropped — centred on a soft blurred copy of itself
         // that fills the rest of the card.
-        <div className="h-full w-full">
-          {project.gallery.slice(0, PREVIEW_PHOTOS).map((photo, i) => (
+        // `isolate` keeps the slides' z-index layering inside this box, so the sector badge
+        // and the Scope panel (added after it) always sit on top of the photos
+        <div className="isolate h-full w-full">
+          {slides.map((photo, i) => (
             <div
               key={photo.card}
               aria-hidden={i === 0 ? undefined : true}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
-                i === shown ? 'opacity-100' : 'opacity-0'
-              }`}
+              className="absolute inset-0"
+              style={
+                i === shown
+                  ? {
+                      // Showing: fade in, and drift slowly closer for as long as it's on screen
+                      opacity: 1,
+                      zIndex: 1,
+                      transform: playing ? `scale(${KEN_BURNS_SCALE})` : 'none',
+                      transition: `opacity ${FADE_MS}ms ease-out, transform ${SLIDE_MS + FADE_MS}ms linear`,
+                    }
+                  : {
+                      // Leaving: stays fully visible underneath while the next photo fades in on
+                      // top, then disappears (and resets its zoom) — a clean cross-dissolve with
+                      // no see-through dip in the middle
+                      opacity: 0,
+                      zIndex: 0,
+                      transform: 'none',
+                      transition: `opacity 0s linear ${FADE_MS}ms, transform 0s linear ${FADE_MS}ms`,
+                    }
+              }
             >
               <img
                 src={photo.thumb}
@@ -92,7 +155,7 @@ export function ProjectMedia({
                 alt={i === 0 ? project.title : ''}
                 loading="lazy"
                 decoding="async"
-                className="relative h-full w-full object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                className="relative h-full w-full object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)]"
               />
             </div>
           ))}

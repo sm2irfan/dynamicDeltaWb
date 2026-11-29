@@ -81,7 +81,12 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
           </linearGradient>
         </defs>
 
-        <path className="logo-ring" d={RING_PATH} fill={LOGO_RED} fillRule="evenodd" />
+        {/* Ring + its white inner circle, grouped so they spin together on hover (the inner
+            circle is off-centre, so it orbits — the white fill has to travel with it) */}
+        <g className="logo-ring">
+          <circle cx="226" cy="171" r="69" fill="#FFFFFF" />
+          <path d={RING_PATH} fill={LOGO_RED} fillRule="evenodd" />
+        </g>
         <path d={BAND_PATH} fill={LOGO_RED} />
 
         {/* Light streak, clipped to the band so it never spills outside it */}

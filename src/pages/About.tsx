@@ -1,7 +1,7 @@
 import Reveal from '../components/Reveal'
 import { Button, Eyebrow, PageHero, Section, SectionHeading, Stat } from '../components/ui'
 import { NumberedCard, Row } from '../components/cards'
-import { company, stats, values } from '../data/site'
+import { leadership, stats, values } from '../data/site'
 
 const timeline = [
   {
@@ -41,41 +41,76 @@ function About() {
         image="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2400&q=80"
       />
 
-      {/* Chairman's statement */}
+      {/* Leadership messages — Chairman, then Managing Director (photo sides alternate) */}
       <Section>
-        <div className="grid gap-16 lg:grid-cols-[1fr_1.2fr] lg:gap-24">
-          <Reveal>
-            <div className="relative aspect-[3/4] overflow-hidden rounded-3xl shadow-2xl">
-              <img
-                src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1200&q=80"
-                alt="Dynamic Delta leadership"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-8">
-                <p className="display text-xl text-paper">{company.chairman}</p>
-                <p className="mt-1 text-sm font-bold text-brand-lit">Chairman</p>
-              </div>
-            </div>
-          </Reveal>
+        <Reveal>
+          <SectionHeading eyebrow="Leadership">
+            A word from <span className="text-brand-deep italic">our leaders</span>
+          </SectionHeading>
+        </Reveal>
 
-          <Reveal delay={120} className="flex flex-col justify-center">
-            <Eyebrow>The Promise</Eyebrow>
-            <blockquote className="display mt-8 text-3xl leading-tight md:text-5xl">
-              &ldquo;Quality you deserve, <span className="text-brand-deep italic">and</span>{' '}
-              dependability you can count on.&rdquo;
-            </blockquote>
-            <p className="mt-8 leading-relaxed text-ink-dim">
-              That sentence has governed every contract we have signed since {company.founded}. It
-              is not a marketing line — it is the standard our engineers are held to on site, and
-              the reason our clients hand us their next project before the current one closes.
-            </p>
-            <p className="mt-6 leading-relaxed text-ink-dim">
-              We build in-house capability rather than subcontract accountability. Mechanical,
-              electrical, plumbing, automation, interiors, facilities and landscaping all sit under
-              one roof, one programme and one point of responsibility.
-            </p>
-          </Reveal>
+        <div className="mt-16 space-y-20 md:space-y-24">
+          {leadership.map((leader, i) => (
+            <article
+              key={leader.id}
+              // Photo column is exactly the photo's width (24rem) on whichever side it sits;
+              // the message takes all the rest — no empty space around the photo
+              className={`grid items-start gap-12 lg:gap-16 ${
+                i % 2 === 0 ? 'lg:grid-cols-[24rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_24rem]'
+              }`}
+            >
+              {/* Portrait: name & role over the photo, a red accent block offset behind it */}
+              <Reveal direction={i % 2 === 0 ? 'left' : 'right'} className={i % 2 === 1 ? 'lg:order-last' : ''}>
+                <div className="relative mx-auto w-full max-w-sm lg:sticky lg:top-32">
+                  <div
+                    aria-hidden="true"
+                    className={`brand-gradient absolute inset-0 rounded-3xl opacity-90 ${
+                      i % 2 === 0 ? 'translate-x-4 translate-y-4' : '-translate-x-4 translate-y-4'
+                    }`}
+                  />
+                  <figure className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-paper-soft shadow-2xl">
+                    <img
+                      src={leader.photo}
+                      alt={`${leader.name}, ${leader.role}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+                    <figcaption className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                      <p className="display text-xl text-paper md:text-2xl">{leader.name}</p>
+                      <p className="mt-1 text-sm font-bold text-brand-lit">{leader.role}</p>
+                    </figcaption>
+                  </figure>
+                </div>
+              </Reveal>
+
+              {/* Message */}
+              <Reveal delay={120} className="flex flex-col">
+                <Eyebrow>{leader.eyebrow}</Eyebrow>
+                <blockquote className="display mt-8 text-2xl leading-tight md:text-4xl">
+                  <span className="text-brand-deep">&ldquo;</span>
+                  {leader.quote}
+                  <span className="text-brand-deep">&rdquo;</span>
+                </blockquote>
+
+                <div className="mt-10 space-y-5 border-l-2 border-brand/40 pl-6 leading-relaxed text-ink-dim md:pl-8">
+                  {leader.paragraphs.map((p, j) => (
+                    <p key={j}>{p}</p>
+                  ))}
+                  <p className="pt-2 text-ink">{leader.signOff}</p>
+                </div>
+
+                <div className="mt-8 flex items-center gap-4 pl-6 md:pl-8">
+                  <span className="h-px w-10 bg-brand-deep" />
+                  <div>
+                    <p className="display text-lg tracking-wide uppercase">{leader.name}</p>
+                    <p className="text-sm font-semibold text-brand-deep">{leader.role}</p>
+                  </div>
+                </div>
+              </Reveal>
+            </article>
+          ))}
         </div>
       </Section>
 

@@ -1,5 +1,5 @@
 // Packs a finished `vite build` (dist/) plus the PHP backend (server/api,
-// server/admin) into a zip for cPanel's File Manager → Extract.
+// server/ddadmin) into a zip for cPanel's File Manager → Extract.
 //
 //   node scripts/package-cpanel.mjs <zip-name>
 //
@@ -24,7 +24,7 @@ if (!existsSync(join(dist, 'index.html'))) {
   process.exit(1)
 }
 
-for (const dir of ['api', 'admin']) {
+for (const dir of ['api', 'ddadmin']) {
   cpSync(join(root, 'server', dir), join(dist, dir), { recursive: true })
 }
 

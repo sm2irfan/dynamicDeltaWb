@@ -272,7 +272,7 @@ function send_upload_failed_alert(array $app, int $attempts, string $reason): vo
     }
 
     $from = (string) (config()['alert_from'] ?? 'no-reply@dynamicdelta.net');
-    $adminUrl = (string) (config()['admin_url'] ?? 'https://dynamicdelta.net/new/admin/applications.php');
+    $adminUrl = (string) (config()['admin_url'] ?? 'https://dynamicdelta.net/new/ddadmin/applications.php');
     $oneLine = static fn(string $s): string => trim((string) preg_replace('/[\r\n]+/', ' ', $s));
 
     $subject = $oneLine("CV upload to OneDrive failed - application #{$app['id']} ({$app['job_title']})");

@@ -1,4 +1,6 @@
 import gasImage from '../assets/images/gas.jpg'
+import chairmanPhoto from '../assets/images/chairman.jpeg'
+import mdPhoto from '../assets/images/Dildar_Hussain_MD_picture.jpeg'
 import { galleries, type GalleryPhoto } from './projectGalleries'
 
 /**
@@ -199,6 +201,42 @@ export const stats = [
   { value: 450, suffix: '+', label: 'Projects Delivered' },
   { value: 7, suffix: '', label: 'Specialist Divisions' },
   { value: 132, suffix: 'kV', label: 'Transmission Capability' },
+]
+
+/**
+ * Leadership messages shown on the About page — wording copied exactly from
+ * dynamicdelta.net/about-us/chairman-message/ and /about-us/md-message/.
+ * `quote` is the line pulled out large above each message.
+ */
+export const leadership = [
+  {
+    id: 'chairman',
+    eyebrow: "Chairman's Message",
+    name: 'Abdallah Mohamed',
+    role: 'Dynamic Delta Group Chairman',
+    photo: chairmanPhoto,
+    quote: 'We continue to raise the bar to achieve market leadership.',
+    paragraphs: [
+      'Abdallah Mohamed is the Group Chairman of Dynamic Delta Group, a Dubai-based group of companies that provides integrated MEP Engineering, facilities management, interior fit out, landscaping and swimming pool services though out Dubai.',
+      'Dynamic Delta Electromechanical Works LLC led the phenomenal rise to become a benchmark of quality services and efficiency across the Dubai, constantly expanding the scope of its services and dramatically growing its prestigious client base to include the best companies in the region. We continue to raise the bar to achieve market leadership, resulting in a significant impact on Dynamic Delta’s stellar portfolio of projects and recognized partners”',
+    ],
+    signOff: 'Thank you,',
+  },
+  {
+    id: 'md',
+    eyebrow: "Managing Director's Message",
+    name: 'Dildar Hussain',
+    role: 'CEO & Managing Director – Dynamic Delta Group',
+    photo: mdPhoto,
+    quote: 'We value and invest in our employees, fostering a sense of accountability, reliability and responsibility.',
+    paragraphs: [
+      'Dildar joined the MEP industry in 2003 and later become Chief Executive Officer & Managing Director of Dynamic Delta Group. He has extensive international experience and leading the organization in its mission to inspire engineering team in quality M&E design, technical advice to institutional and commercial clients throughout the UAE and Clients from other countries.',
+      'His professional approaches and experience in a diverse portfolio of projects supported the massive number of MEP turnkey jobs in the delivery of complex projects across the industry. He has successfully managed high-rise residential & commercial, hotels, malls, community, airport, villas, schools, etc.',
+      'As per his vision, he said; “We value and invest in our employees, fostering a sense of accountability, reliability and responsibility within our directly employed workforce. We are proud of our reputation which we gained in very small time. We have a comprehensive Integrated Management System which governs our quality, health & safety and environmental processes. We are fully committed to QSE, which can be demonstrated through our accreditation to ISO 9001:2015, ISO 14001:2015 and ISO45001:2018 standards”.',
+      'He added; “Nothing speaks more to our integrity and commitment to client service and sustainable handover in timelines. We are aiming to scale new heights to create a niche in MEP industry and is striving unwavering towards goal. The good business is based on a good relationship, trustworthy performance, and trustworthy partnership all of which comes from that foundation of trust.”',
+    ],
+    signOff: 'Thanks',
+  },
 ]
 
 export const values = [

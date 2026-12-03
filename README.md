@@ -70,11 +70,11 @@ Jobs and applications live in the `dynamicd_careers` MySQL database. The PHP cod
 |---|---|
 | `new/api/jobs.php` | Active jobs + currency list for the Careers page (read-only) |
 | `new/api/apply.php` | Receives an application: CV (PDF/DOC/DOCX ≤ 5 MB) + expected salary |
-| `new/admin/` | Admin: log in, manage jobs, review applications, download CVs |
+| `new/ddadmin/` | Admin: log in, manage jobs, review applications, download CVs |
 | `/home4/dynamicd/careers-config.php` | Settings & secrets — **outside public_html**, created by hand from [server/careers-config.sample.php](server/careers-config.sample.php) |
 | `/home4/dynamicd/careers-uploads/` | Stored CVs — outside public_html, downloadable only by logged-in admins |
 
-First admin account: open `/new/admin/setup.php` once (it disables itself afterwards).
+First admin account: open `/new/ddadmin/setup.php` once (it disables itself afterwards).
 
 **OneDrive:** set `onedrive.enabled` and the Microsoft app details in `careers-config.php`. Each CV is
 uploaded right after the applicant submits; once it is in OneDrive the server copy is deleted. A failed
@@ -101,7 +101,7 @@ origins must be listed in `allowed_origins` in the config.
 4. Create `.env.local` (git-ignored) containing `VITE_API_BASE=http://localhost:8000/api`.
 5. Run `npm run dev:api` in one terminal and `npm run dev` in another.
    - Site: http://localhost:5173/careers
-   - Admin: http://localhost:8000/admin/setup.php (first time), then http://localhost:8000/admin/
+   - Admin: http://localhost:8000/ddadmin/setup.php (first time), then http://localhost:8000/ddadmin/
 
 Delete `.env.local` (and restart `npm run dev`) to point the local site back at the live API.
 

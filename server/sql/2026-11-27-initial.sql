@@ -35,7 +35,7 @@ CREATE TABLE applications (
   CONSTRAINT fk_app_job FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- People who can log in to the admin page (first account is created by admin/setup.php)
+-- People who can log in to the admin page (first account is created by ddadmin/setup.php)
 CREATE TABLE admin_users (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   username      VARCHAR(60)  NOT NULL UNIQUE,

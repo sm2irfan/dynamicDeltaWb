@@ -1,6 +1,6 @@
 // Runs the careers PHP backend locally:  npm run dev:api
 //   API    http://localhost:8000/api/jobs.php
-//   Admin  http://localhost:8000/admin/
+//   Admin  http://localhost:8000/ddadmin/
 //
 // Starts PHP's built-in server on server/ with the extensions the backend
 // needs switched on just for this process — works with a bare PHP install
@@ -35,7 +35,7 @@ if (existsSync(extDir)) flags.push('-d', `extension_dir=${extDir}`)
 for (const ext of EXTENSIONS) {
   if (!loaded.includes(`\n${ext}`)) flags.push('-d', `extension=${ext}`)
 }
-// Same limits as server/admin/.user.ini (the built-in server ignores .user.ini files)
+// Same limits as server/ddadmin/.user.ini (the built-in server ignores .user.ini files)
 flags.push(
   '-d', 'upload_max_filesize=16M',
   '-d', 'post_max_size=160M',
@@ -52,7 +52,7 @@ if (!existsSync('careers-config.php')) {
 
 console.log(`Careers API  → http://localhost:${PORT}/api/jobs.php`)
 console.log(`Projects API → http://localhost:${PORT}/api/projects.php`)
-console.log(`Admin        → http://localhost:${PORT}/admin/`)
+console.log(`Admin        → http://localhost:${PORT}/ddadmin/`)
 console.log(`Photos       → server/media/projects/ (served at http://localhost:${PORT}/media/projects/)\n`)
 
 const child = spawn(php, [...flags, '-S', `localhost:${PORT}`, '-t', 'server'], { stdio: 'inherit' })

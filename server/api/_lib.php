@@ -7,7 +7,7 @@
  * served as a web page. See server/careers-config.sample.php.
  *
  * Files starting with "_" are blocked from direct web access by
- * server/api/.htaccess and server/admin/.htaccess.
+ * server/api/.htaccess and server/ddadmin/.htaccess.
  */
 
 declare(strict_types=1);

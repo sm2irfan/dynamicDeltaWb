@@ -7,7 +7,7 @@ import { company } from '../data/site'
 import { mailHref } from '../lib/utils'
 import { fetchJobs, type Job, type JobsResponse } from '../lib/careersApi'
 
-/** Openings come from the careers database (managed at /new/admin/) via the PHP API. */
+/** Openings come from the careers database (managed at /new/ddadmin/) via the PHP API. */
 type JobsState =
   | { status: 'loading' }
   | { status: 'error' }

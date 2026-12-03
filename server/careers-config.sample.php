@@ -36,7 +36,7 @@ return [
     // Leave '' for no email. alert_from should be an address on this domain so it isn't marked as spam.
     'alert_email' => 'PASTE-HR-EMAIL-HERE',
     'alert_from'  => 'no-reply@dynamicdelta.net',
-    'admin_url'   => 'https://dynamicdelta.net/new/admin/applications.php',
+    'admin_url'   => 'https://dynamicdelta.net/new/ddadmin/applications.php',
 
     // Copy CVs into the HR OneDrive folder (Microsoft Entra app registration).
     // Leave 'enabled' => false until the app is set up; CVs stay on the server meanwhile.

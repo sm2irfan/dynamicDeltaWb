@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import HeroVideo from '../components/HeroVideo'
-import { Button, Marquee, Section, SectionHeading, Stat } from '../components/ui'
-import { NumberedCard, ProjectCardSkeleton, ProjectMedia, ProjectMeta } from '../components/cards'
+import PipeRoute from '../components/PipeRoute'
+import CircuitTraces from '../components/CircuitTraces'
+import TextSpotlight from '../components/TextSpotlight'
+import { Button, Eyebrow, Marquee, Section, SectionHeading, Stat } from '../components/ui'
+import { NumberedCard, ProjectMedia } from '../components/cards'
 import { capabilities, company, services, stats, values } from '../data/site'
 import { useProjects } from '../hooks/useProjects'
 import { useHomeHero } from '../lib/siteApi'
@@ -57,6 +60,11 @@ function Hero() {
         {/* Light wash: solid behind the text on the left, fading out so the photo shows on the right */}
         <div className="absolute inset-0 bg-gradient-to-r from-paper/95 via-paper/75 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-paper/80 via-transparent to-paper/30" />
+
+        {/* MEP / electrical layer (above the photo, below the content): blueprint grid,
+            and circuit traces with travelling current pulses — tablet and up */}
+        <div className="blueprint-lines absolute inset-0" />
+        <CircuitTraces className="absolute inset-0 hidden h-full w-full md:block" />
       </div>
 
       {/* Drifting gold glow for bold-corporate depth */}
@@ -80,13 +88,16 @@ function Hero() {
                 font = (container width − 8rem padding & gap − VIDEO_WIDTH) / 9.2
               and never taller than the height allows ((100vh − 34rem) / 3.12).
               Between 3rem and 9rem. If VIDEO_WIDTH below changes, change it here too. */}
-          <h1 className="display mt-8 text-4xl text-ink sm:text-6xl md:text-8xl lg:landscape:mt-6 lg:landscape:text-[length:clamp(3rem,min(calc((min(100vw,88rem)_-_8rem_-_min(50rem,80vh,calc(min(100vw,88rem)_-_40rem)))_/_9.2),calc((100vh_-_34rem)_/_3.12)),9rem)]">
-            {HERO_LINES.map((line, i) => (
-              <span key={i} className="rise" style={cssVars({ '--rise-delay': `${line.delay}ms` })}>
-                <span>{line.content}</span>
-              </span>
-            ))}
-          </h1>
+          {/* Round red spotlight following the mouse over the headline (white letters inside) */}
+          <TextSpotlight>
+            <h1 className="display mt-8 text-4xl text-ink sm:text-6xl md:text-8xl lg:landscape:mt-6 lg:landscape:text-[length:clamp(3rem,min(calc((min(100vw,88rem)_-_8rem_-_min(50rem,80vh,calc(min(100vw,88rem)_-_40rem)))_/_9.2),calc((100vh_-_34rem)_/_3.12)),9rem)]">
+              {HERO_LINES.map((line, i) => (
+                <span key={i} className="rise" style={cssVars({ '--rise-delay': `${line.delay}ms` })}>
+                  <span>{line.content}</span>
+                </span>
+              ))}
+            </h1>
+          </TextSpotlight>
 
           <div className="reveal is-visible mt-10 max-w-lg lg:landscape:mt-8" style={{ transitionDelay: '900ms' }}>
             <p className="text-lg leading-relaxed text-ink-dim">
@@ -124,8 +135,11 @@ function Hero() {
 
 function Intro() {
   return (
-    <Section>
-      <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
+    // Blueprint grid behind; `isolate` lets the pipe route sit between background and content
+    <Section className="blueprint relative isolate overflow-hidden">
+      <PipeRoute variant="snake" className="absolute inset-0 -z-10 h-full w-full opacity-80" />
+      {/* data-pipe-grid: the pipe threads between these two columns */}
+      <div data-pipe-grid className="grid gap-16 pb-10 lg:grid-cols-2 lg:gap-24 lg:pb-16">
         <Reveal>
           <SectionHeading eyebrow="Who We Are">
             A single group,
@@ -153,8 +167,33 @@ function Intro() {
           </Link>
         </Reveal>
       </div>
+    </Section>
+  )
+}
 
-      <div className="mt-24 grid grid-cols-2 gap-6 md:grid-cols-4">
+/* ------------------------------ Numbers band ----------------------------- */
+
+/** The headline numbers on a dark band (colours flip via .section-dark in index.css). */
+function StatsBand() {
+  return (
+    <Section className="section-dark !py-20 md:!py-24">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <Reveal>
+          <Eyebrow>By the Numbers</Eyebrow>
+          <TextSpotlight>
+            <p className="display mt-6 text-2xl md:text-4xl">
+              Two decades of <span className="text-brand-deep italic">delivery</span>.
+            </p>
+          </TextSpotlight>
+        </Reveal>
+        <Reveal delay={120}>
+          <p className="max-w-sm text-sm leading-relaxed text-ink-dim">
+            Every figure is a commissioned system, a handed-over building, a client who came back.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         {stats.map((stat, i) => (
           <Reveal
             key={stat.label}
@@ -272,8 +311,14 @@ function FeaturedProjects() {
   const featured =
     projectsState.status === 'ready' ? projectsState.projects.filter((p) => p.showOnHome !== false).slice(0, 4) : []
 
+  // While loading, keep the grid's shape with placeholder tiles
+  const count = projectsState.status === 'loading' ? 4 : featured.length
+  const layout = BENTO[Math.min(Math.max(count, 1), 4) as 1 | 2 | 3 | 4]
+
   return (
-    <Section>
+    <Section className="blueprint relative isolate overflow-hidden">
+      <PipeRoute variant="b" className="absolute inset-0 -z-10 h-full w-full opacity-70" />
+
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <Reveal>
           <SectionHeading eyebrow="Selected Work">
@@ -287,33 +332,75 @@ function FeaturedProjects() {
         </Reveal>
       </div>
 
-      {/* Offset grid — alternate columns drop to break the rigid rhythm */}
-      <div className="mt-20 grid gap-8 md:grid-cols-2 md:gap-12">
-        {projectsState.status === 'loading' &&
-          [0, 1, 2, 3].map((i) => <ProjectCardSkeleton key={i} offset={i % 2 === 1} />)}
-        {featured.map((project, i) => (
-          <Reveal
-            key={project.id}
-            delay={(i % 2) * 120}
-            direction={i % 2 === 0 ? 'left' : 'right'}
-            className={i % 2 === 1 ? 'md:mt-24' : ''}
-          >
-            <Link to="/projects" className="group block">
-              <ProjectMedia project={project} />
-              <ProjectMeta project={project} showScope />
-            </Link>
-          </Reveal>
-        ))}
-      </div>
+      {/* Magazine (bento) grid on large screens: one big feature, the rest around it.
+          Phones & tablets: regular 4:3 cards, one or two per row. */}
+      {count > 0 && (
+        <div className={`mt-16 grid gap-5 sm:grid-cols-2 lg:h-[clamp(34rem,72vh,46rem)] lg:grid-rows-2 lg:gap-6 ${layout.grid}`}>
+          {projectsState.status === 'loading'
+            ? layout.cells.map((cell, i) => (
+                <div key={i} className={`aspect-[4/3] animate-pulse rounded-3xl bg-paper-soft lg:aspect-auto ${cell}`} />
+              ))
+            : featured.map((project, i) => (
+                <Reveal key={project.id} delay={i * 110} className={`lg:h-full ${layout.cells[i]}`}>
+                  <Link to="/projects" className="group block h-full">
+                    <ProjectMedia project={project} shape="aspect-[4/3] lg:aspect-auto lg:h-full">
+                      {/* Caption over the photo */}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                        <h3
+                          className={`display text-paper transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-1 ${
+                            i === 0 ? 'text-2xl md:text-4xl' : 'text-xl md:text-2xl'
+                          }`}
+                        >
+                          {project.title}
+                        </h3>
+                        <p className="mt-2 text-sm text-paper/75">
+                          {project.location}
+                          {project.year ? ` · ${project.year}` : ''}
+                        </p>
+                        <p className="mt-3 text-xs font-bold tracking-[0.14em] text-brand-lit uppercase">{project.scope}</p>
+                      </div>
+                      {/* Arrow that appears on hover */}
+                      <span className="brand-gradient absolute top-6 right-6 flex h-11 w-11 translate-y-1 items-center justify-center rounded-full text-paper opacity-0 shadow-lg transition-all duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0 group-hover:opacity-100">
+                        &#8599;
+                      </span>
+                    </ProjectMedia>
+                  </Link>
+                </Reveal>
+              ))}
+        </div>
+      )}
     </Section>
   )
+}
+
+/**
+ * Bento layouts for "Selected Work" on large screens, by number of projects (1–4):
+ * the grid's columns and each tile's placement. Two rows tall in total.
+ *   4: [ BIG BIG | s1 | TALL ]
+ *      [ BIG BIG | s2 | TALL ]
+ */
+const BENTO: Record<1 | 2 | 3 | 4, { grid: string; cells: string[] }> = {
+  1: { grid: 'lg:grid-cols-1', cells: ['lg:row-span-2'] },
+  2: { grid: 'lg:grid-cols-2', cells: ['lg:row-span-2', 'lg:row-span-2'] },
+  3: { grid: 'lg:grid-cols-3', cells: ['lg:col-span-2 lg:row-span-2', 'lg:col-start-3', 'lg:col-start-3'] },
+  4: {
+    grid: 'lg:grid-cols-4',
+    cells: [
+      'lg:col-span-2 lg:row-span-2',
+      'lg:col-start-3 lg:row-start-1',
+      'lg:col-start-3 lg:row-start-2',
+      'lg:col-start-4 lg:row-start-1 lg:row-span-2',
+    ],
+  },
 }
 
 /* -------------------------------- Values -------------------------------- */
 
 function Values() {
   return (
-    <Section className="bg-paper-soft">
+    // Dark contrast section — colours flip via .section-dark (index.css)
+    <Section className="section-dark">
       <div className="grid gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
         <Reveal className="lg:sticky lg:top-32 lg:h-fit">
           <SectionHeading eyebrow="Why Dynamic Delta">
@@ -358,9 +445,12 @@ function CallToAction() {
             <p className="eyebrow mx-auto justify-center border-paper/30 bg-paper/15 text-paper">
               Let&rsquo;s Build
             </p>
-            <h2 className="display mx-auto mt-8 max-w-4xl text-3xl text-paper sm:text-5xl md:text-7xl">
-              Tell us what you need <span className="italic">engineered.</span>
-            </h2>
+            {/* On the red banner the spotlight is dark, so it stands out */}
+            <TextSpotlight tone="dark">
+              <h2 className="display mx-auto mt-8 max-w-4xl text-3xl text-paper sm:text-5xl md:text-7xl">
+                Tell us what you need <span className="italic">engineered.</span>
+              </h2>
+            </TextSpotlight>
             <p className="mx-auto mt-8 max-w-xl leading-relaxed text-paper/85">
               From a single system to a full turnkey package — our engineers will scope it, price it
               honestly, and deliver it on the date we promised.
@@ -395,6 +485,7 @@ function Home() {
       <Hero />
       <Marquee items={capabilities} />
       <Intro />
+      <StatsBand />
       <ServicesIndex />
       <FeaturedProjects />
       <Values />

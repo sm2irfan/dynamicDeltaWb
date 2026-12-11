@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useParallax } from '../hooks/useParallax'
+import TextSpotlight from './TextSpotlight'
 
 /* ----------------------------- Section shell ---------------------------- */
 
@@ -44,7 +45,10 @@ export function SectionHeading({
   return (
     <>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className={`display mt-6 ${size}`}>{children}</h2>
+      {/* Round red spotlight follows the mouse over the heading (white letters inside) */}
+      <TextSpotlight>
+        <h2 className={`display mt-6 ${size}`}>{children}</h2>
+      </TextSpotlight>
     </>
   )
 }
@@ -208,9 +212,11 @@ export function PageHero({
 
       <div className="relative mx-auto w-full max-w-7xl px-6 pb-20 md:px-10">
         <span className="eyebrow bg-paper/15 text-brand-lit ring-1 ring-paper/25">{eyebrow}</span>
-        <h1 className="rise display mt-6 text-3xl text-paper sm:text-5xl md:text-7xl">
-          <span>{title}</span>
-        </h1>
+        <TextSpotlight>
+          <h1 className="rise display mt-6 text-3xl text-paper sm:text-5xl md:text-7xl">
+            <span>{title}</span>
+          </h1>
+        </TextSpotlight>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/75">{lead}</p>
       </div>
     </header>

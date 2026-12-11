@@ -1,4 +1,5 @@
 import Reveal from '../components/Reveal'
+import TextSpotlight from '../components/TextSpotlight'
 import { Button, Eyebrow, PageHero, Section, SectionHeading, Stat } from '../components/ui'
 import { NumberedCard, Row } from '../components/cards'
 import { leadership, stats, values } from '../data/site'
@@ -106,11 +107,13 @@ function About() {
               {/* Message */}
               <Reveal delay={120} className="flex flex-col">
                 <Eyebrow>{leader.eyebrow}</Eyebrow>
-                <blockquote className="display mt-8 text-2xl leading-tight md:text-4xl">
-                  <span className="text-brand-deep">&ldquo;</span>
-                  {leader.quote}
-                  <span className="text-brand-deep">&rdquo;</span>
-                </blockquote>
+                <TextSpotlight>
+                  <blockquote className="display mt-8 text-2xl leading-tight md:text-4xl">
+                    <span className="text-brand-deep">&ldquo;</span>
+                    {leader.quote}
+                    <span className="text-brand-deep">&rdquo;</span>
+                  </blockquote>
+                </TextSpotlight>
 
                 <div className="mt-10 space-y-5 border-l-2 border-brand/40 pl-6 leading-relaxed text-ink-dim md:pl-8">
                   {leader.paragraphs.map((p, j) => (

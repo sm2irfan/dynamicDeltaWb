@@ -335,6 +335,9 @@
 .cursor-finder.is-visible {
   opacity: 1;
 }
+.cursor-finder.is-visible.is-hidden {
+  opacity: 0;
+}
 
 .cursor-finder-corner {
   position: absolute;
@@ -524,6 +527,96 @@ button.brand-gradient:hover::after {
 .gallery-photo.opacity-100 {
   transform: none;
 }
+
+/* Engineering blueprint background for light sections: a fine 32px grid and a
+   stronger 160px grid in faint logo red, fading out towards the edges (the top
+   radial layer paints the section colour back over the outer area). */
+.blueprint {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse 75% 70% at 50% 45%, transparent 35%, var(--color-paper) 100%),
+    linear-gradient(color-mix(in srgb, var(--color-brand) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--color-brand) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 5%, transparent) 1px, transparent 1px);
+  background-size: auto, 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: center;
+}
+
+/* Blueprint grid lines only (no background colour), for laying over the Home
+   hero's photo; fades out at the top and bottom. */
+.blueprint-lines {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-brand) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--color-brand) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 6%, transparent) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+}
+
+/* Hero circuit traces (see <CircuitTraces>): a glowing pulse of "current"
+   travels each wire (dash pattern = one pulse + a gap longer than the wire),
+   and the contact pads softly throb. */
+@keyframes circuit-flow {
+  from {
+    stroke-dashoffset: var(--pulse, 0.07); /* pulse just before the wire's start */
+  }
+  to {
+    stroke-dashoffset: -1; /* pulse just past the wire's end */
+  }
+}
+.circuit-pulse {
+  stroke-dashoffset: var(--pulse, 0.07);
+  animation: circuit-flow var(--dur, 5s) linear var(--delay, 0s) infinite;
+}
+@keyframes circuit-pad {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+}
+.circuit-pad {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: circuit-pad 2.8s ease-in-out var(--delay, 0s) infinite;
+}
+
+/* Dark contrast sections. Re-defining the colour tokens inside the section
+   flips everything in it — headings, text, cards, counters, eyebrows — to
+   light-on-dark automatically. A faint white blueprint grid and two red glows
+   sit in the background. */
+.section-dark {
+  --color-ink: #f6f1e7;
+  --color-ink-dim: #b9b0a0;
+  --color-surface: rgba(255, 255, 255, 0.045);
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-brand-deep: #e35d4f; /* brighter red so accents read on dark */
+  color: var(--color-ink);
+  background-color: #14110d;
+  background-image:
+    radial-gradient(40rem 28rem at 8% 0%, rgba(192, 57, 43, 0.22), transparent 70%),
+    radial-gradient(36rem 26rem at 95% 100%, rgba(192, 57, 43, 0.16), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+.section-dark .card {
+  backdrop-filter: blur(6px);
+}
+.section-dark .card:hover {
+  border-color: rgba(227, 93, 79, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(227, 93, 79, 0.25),
+    0 24px 60px -20px rgba(192, 57, 43, 0.45);
+}
+
 /* Leadership portraits on the About page: the red gradient ring turns slowly
    (like the logo's ring) and the dashed outer orbit turns the other way. */
 @keyframes leader-spin {
@@ -570,10 +663,14 @@ button.brand-gradient:hover::after {
   .drift-alt,
   .footer-bar,
   .footer-shimmer,
+  .circuit-pulse {
+    display: none;
+  }
   .gallery-in,
   .gallery-photo,
   .leader-ring,
-  .leader-orbit {
+  .leader-orbit,
+  .circuit-pad {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

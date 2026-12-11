@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import Reveal from '../components/Reveal'
+import TextSpotlight from '../components/TextSpotlight'
 import { Button, Eyebrow, PageHero, Section } from '../components/ui'
 import logoImage from '../assets/images/logo_svg.svg'
 import { company, services } from '../data/site'
@@ -64,7 +65,9 @@ function Contact() {
           {/* Enquiry form */}
           <Reveal>
             <Eyebrow>Enquiry</Eyebrow>
-            <h2 className="display mt-6 text-4xl md:text-5xl">Send us the brief</h2>
+            <TextSpotlight>
+              <h2 className="display mt-6 text-4xl md:text-5xl">Send us the brief</h2>
+            </TextSpotlight>
 
             {sent ? (
               <div className="card mt-12 p-10">

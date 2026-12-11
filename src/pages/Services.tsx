@@ -1,4 +1,5 @@
 import Reveal from '../components/Reveal'
+import TextSpotlight from '../components/TextSpotlight'
 import { Button, Eyebrow, PageHero, Section, SectionHeading } from '../components/ui'
 import { PointList } from '../components/cards'
 import { services } from '../data/site'
@@ -61,7 +62,9 @@ function Services() {
 
                 <Reveal delay={120} className={flipped ? 'lg:order-1' : ''}>
                   <Eyebrow>Division {service.index}</Eyebrow>
-                  <h2 className="display mt-6 text-4xl md:text-5xl">{service.title}</h2>
+                  <TextSpotlight>
+                    <h2 className="display mt-6 text-4xl md:text-5xl">{service.title}</h2>
+                  </TextSpotlight>
                   <p className="mt-6 text-lg leading-relaxed text-ink-dim">{service.summary}</p>
                   <PointList points={service.points} />
                 </Reveal>

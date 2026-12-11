@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import Reveal from '../components/Reveal'
+import TextSpotlight from '../components/TextSpotlight'
 import ProjectGallery from '../components/ProjectGallery'
 import { Button, PageHero, Section } from '../components/ui'
 import { ProjectCardSkeleton, ProjectMedia, ProjectMeta } from '../components/cards'
@@ -97,9 +98,11 @@ function Projects() {
       <Section className="bg-paper-soft text-center">
         <Reveal>
           <p className="eyebrow justify-center">What&rsquo;s Next</p>
-          <h2 className="display mx-auto mt-8 max-w-3xl text-4xl md:text-6xl">
-            Your project belongs <span className="text-brand-deep italic">on this page.</span>
-          </h2>
+          <TextSpotlight>
+            <h2 className="display mx-auto mt-8 max-w-3xl text-4xl md:text-6xl">
+              Your project belongs <span className="text-brand-deep italic">on this page.</span>
+            </h2>
+          </TextSpotlight>
           <div className="mt-12 flex justify-center">
             <Button to="/contact">Start the Conversation</Button>
           </div>

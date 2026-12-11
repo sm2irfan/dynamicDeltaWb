@@ -54,9 +54,15 @@ export function NumberedCard({
 export function ProjectMedia({
   project,
   scopePanel = false,
+  shape = 'aspect-[4/3]',
+  children,
 }: {
   project: Project
   scopePanel?: boolean
+  /** Size of the box; default 4:3. The Home "Selected Work" grid passes `h-full` to fill its cell. */
+  shape?: string
+  /** Extra overlay content (e.g. a title caption), drawn above the photos */
+  children?: ReactNode
 }) {
   const hasPhotos = project.gallery.length > 0
   const slides = project.gallery.slice(0, SLIDESHOW_PHOTOS)
@@ -107,7 +113,7 @@ export function ProjectMedia({
   return (
     <div
       ref={boxRef}
-      className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-paper-soft"
+      className={`relative ${shape} overflow-hidden rounded-3xl bg-paper-soft`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -184,6 +190,8 @@ export function ProjectMedia({
           <p className="mt-1 text-sm text-paper">{project.scope}</p>
         </div>
       )}
+
+      {children}
     </div>
   )
 }

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Logo } from './Logo'
+import NavCircuit from './NavCircuit'
 import { company, nav } from '../data/site'
 import { pad, telHref, mailHref } from '../lib/utils'
 
@@ -11,6 +12,7 @@ const DOORS_CLOSED = DOOR_TRAVEL - 150 // start the cascade just as they land
 function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const barRef = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
 
   // Solidify the bar once the hero has scrolled past
@@ -42,7 +44,9 @@ function Navbar() {
             : 'border-b border-transparent'
         }`}
       >
-        <div className="mx-auto flex max-w-[88rem] items-center justify-between px-6 py-5 md:px-10">
+        <div ref={barRef} className="relative mx-auto flex max-w-[88rem] items-center justify-between px-6 py-5 md:px-10">
+          {/* Home only, at the top of the page: wires with resistors linking logo → menu → screen edge */}
+          <NavCircuit containerRef={barRef} visible={pathname === '/' && !scrolled && !menuOpen} />
           {/* White tagline only while the bar is clear over an inner page's dark hero;
               the light scrolled bar, the light Home hero and the open menu all get red. */}
           <Logo onDark={pathname !== '/' && !scrolled && !menuOpen} />

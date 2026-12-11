@@ -128,6 +128,9 @@ function CursorEffects() {
 
       const el = e.target instanceof Element ? e.target : null
 
+      // Areas with their own cursor effect (e.g. the Home headline spotlight) hide the brackets
+      finder.classList.toggle('is-hidden', !!el?.closest('[data-cursor-hide]'))
+
       // Lock on to small interactive targets; big ones just tint the brackets
       const hit = el?.closest<HTMLElement>(INTERACTIVE) ?? null
       const r = hit?.getBoundingClientRect()

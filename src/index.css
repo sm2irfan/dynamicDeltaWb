@@ -7,6 +7,7 @@
    Type:    Sora (display, bold geometric) · Inter (UI) · JetBrains Mono (tags)
 ------------------------------------------------------------------- */
 @theme {
+  /* Warm cream page base (a cool light-blue version was tried: #f1f7fc / #e2eff9) */
   --color-paper: #faf8f3;
   --color-paper-soft: #f1ead9;
 
@@ -523,6 +524,20 @@ button.brand-gradient:hover::after {
 .gallery-photo.opacity-100 {
   transform: none;
 }
+/* Leadership portraits on the About page: the red gradient ring turns slowly
+   (like the logo's ring) and the dashed outer orbit turns the other way. */
+@keyframes leader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.leader-ring {
+  animation: leader-spin 12s linear infinite;
+}
+.leader-orbit {
+  animation: leader-spin 40s linear infinite reverse;
+}
+
 .gallery-thumbs {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
@@ -556,7 +571,9 @@ button.brand-gradient:hover::after {
   .footer-bar,
   .footer-shimmer,
   .gallery-in,
-  .gallery-photo {
+  .gallery-photo,
+  .leader-ring,
+  .leader-orbit {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

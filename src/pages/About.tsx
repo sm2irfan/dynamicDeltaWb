@@ -59,30 +59,48 @@ function About() {
                 i % 2 === 0 ? 'lg:grid-cols-[24rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_24rem]'
               }`}
             >
-              {/* Portrait: name & role over the photo, a red accent block offset behind it */}
+              {/* Portrait — animated ring (echoes the spinning ring in the logo):
+                    · soft red glow behind
+                    · an outer dashed orbit turning slowly backwards, carrying a red dot
+                    · a red gradient ring turning slowly around the photo
+                    · the round photo inside a thin white edge
+                    · name & title centred below
+                  Motion stops for visitors who prefer reduced motion (see index.css). */}
               <Reveal direction={i % 2 === 0 ? 'left' : 'right'} className={i % 2 === 1 ? 'lg:order-last' : ''}>
-                <div className="relative mx-auto w-full max-w-sm lg:sticky lg:top-32">
-                  <div
-                    aria-hidden="true"
-                    className={`brand-gradient absolute inset-0 rounded-3xl opacity-90 ${
-                      i % 2 === 0 ? 'translate-x-4 translate-y-4' : '-translate-x-4 translate-y-4'
-                    }`}
-                  />
-                  <figure className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-paper-soft shadow-2xl">
-                    <img
-                      src={leader.photo}
-                      alt={`${leader.name}, ${leader.role}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover object-top"
+                <figure className="group mx-auto w-full max-w-sm text-center lg:sticky lg:top-32">
+                  <div className="relative mx-auto aspect-square w-[85%]">
+                    {/* Glow */}
+                    <div aria-hidden="true" className="absolute inset-6 rounded-full bg-brand/30 blur-3xl transition-opacity duration-700 group-hover:opacity-80" />
+
+                    {/* Outer orbit with a travelling dot */}
+                    <div aria-hidden="true" className="leader-orbit absolute -inset-5 rounded-full border border-dashed border-brand/35">
+                      <span className="absolute top-1/2 -right-[5px] h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-brand shadow-[0_0_10px_var(--color-brand)]" />
+                    </div>
+
+                    {/* Turning gradient ring */}
+                    <div
+                      aria-hidden="true"
+                      className="leader-ring absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,var(--color-brand-deep),var(--color-brand-lit),transparent_38%,transparent_50%,var(--color-brand),var(--color-brand-deep))]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
-                    <figcaption className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                      <p className="display text-xl text-paper md:text-2xl">{leader.name}</p>
-                      <p className="mt-1 text-sm font-bold text-brand-lit">{leader.role}</p>
-                    </figcaption>
-                  </figure>
-                </div>
+
+                    {/* Photo with a thin white edge */}
+                    <div className="absolute inset-[7px] rounded-full bg-surface p-[5px] shadow-[0_20px_50px_-20px_rgba(23,20,15,0.5)]">
+                      <img
+                        src={leader.photo}
+                        alt={`${leader.name}, ${leader.role}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full rounded-full object-cover object-[50%_22%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
+
+                  <figcaption className="mt-10">
+                    <p className="display text-xl md:text-2xl">{leader.name}</p>
+                    <span aria-hidden="true" className="brand-gradient mx-auto mt-3 block h-1 w-10 rounded-full" />
+                    <p className="mt-3 text-xs font-bold tracking-[0.14em] text-brand-deep uppercase">{leader.role}</p>
+                  </figcaption>
+                </figure>
               </Reveal>
 
               {/* Message */}

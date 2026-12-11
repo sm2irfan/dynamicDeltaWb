@@ -22,7 +22,7 @@ const HERO_LINES = [
       </>
     ),
   },
-  { delay: 590, content: <>for the Emirts.</> },
+  { delay: 590, content: <>for the Emirates.</> },
 ]
 
 function Hero() {

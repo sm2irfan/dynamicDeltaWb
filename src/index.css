@@ -556,6 +556,35 @@ button.brand-gradient:hover::after {
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
 }
 
+/* Stronger, brighter grid for dark photo banners (inner pages' top banner) */
+.blueprint-lines.on-dark {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-brand-lit) 24%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand-lit) 24%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--color-brand-lit) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand-lit) 10%, transparent) 1px, transparent 1px);
+}
+
+/* Blueprint grid for any light section, whatever its background colour: drawn
+   on a ::before layer behind the content and faded out towards the edges.
+   Added automatically by <Section> (except dark / already-blueprint sections). */
+.grid-lines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-brand) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--color-brand) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 5%, transparent) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 30%, transparent 100%);
+}
+
 /* Hero circuit traces (see <CircuitTraces>): a glowing pulse of "current"
    travels each wire (dash pattern = one pulse + a gap longer than the wire),
    and the contact pads softly throb. */

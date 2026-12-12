@@ -11,7 +11,8 @@ import type { CSSProperties } from 'react'
  * Decorative only (aria-hidden); pulses stop for reduced-motion visitors.
  */
 
-type Trace = { d: string; pad: [number, number]; dur: number; delay: number }
+/** `left`: drawn only when the whole layer is shown (not with side="right"). */
+type Trace = { d: string; pad: [number, number]; dur: number; delay: number; left?: boolean }
 
 // The video window sits roughly at x 900–1520, y 330–690 of this box, so the wires
 // end just above or below it (as if feeding power into it) — never hidden behind it.
@@ -28,10 +29,10 @@ const TRACES: Trace[] = [
   // From the right edge, below the video, to a pad (lightning node above it)
   { d: 'M1600 790 H1490 L1440 740', pad: [1440, 740], dur: 4.6, delay: 0.6 },
   // From the bottom, up and across to a pad under the video (carries the capacitor)
-  // (the resistor's zig-zag is part of the wire, so the current pulse follows it)
-  { d: 'M780 900 V810 L830 760 H870 L885 748 L905 772 L925 748 L945 772 L965 748 L975 760 H1200 L1250 710', pad: [1250, 710], dur: 6.2, delay: 1.7 },
+  // (the coil's loops are part of the wire, so the current pulse runs through them)
+  { d: 'M780 900 V810 L830 760 H875 A12.5 16 0 0 1 900 760 A12.5 16 0 0 1 925 760 A12.5 16 0 0 1 950 760 A12.5 16 0 0 1 975 760 H1200 L1250 710', pad: [1250, 710], dur: 6.2, delay: 1.7, left: true },
   // Along the very bottom, from the left, to a grounded pad
-  { d: 'M0 872 H460 L500 832 H560', pad: [560, 832], dur: 5.8, delay: 3 },
+  { d: 'M0 872 H460 L500 832 H560', pad: [560, 832], dur: 5.8, delay: 3, left: true },
 ]
 
 /**
@@ -39,13 +40,13 @@ const TRACES: Trace[] = [
  * current pulse flowing into the earth. `at` is where the wire meets the symbol's
  * longest bar; `up` turns the symbol to point upward (wire arriving from below).
  */
-type Earth = { d: string; at: [number, number]; up: boolean; dur: number; delay: number }
+type Earth = { d: string; at: [number, number]; up: boolean; dur: number; delay: number; left?: boolean }
 
 const EARTHS: Earth[] = [
   // Rising from the bottom edge, right of the "Start a Project" button
-  { d: 'M622 900 V760', at: [622, 760], up: true, dur: 3.6, delay: 0.4 },
+  { d: 'M622 900 V760', at: [622, 760], up: true, dur: 3.6, delay: 0.4, left: true },
   // From the pad under the video: right, then down into the earth
-  { d: 'M1250 710 H1282 V752', at: [1282, 752], up: false, dur: 2.8, delay: 1.3 },
+  { d: 'M1250 710 H1282 V752', at: [1282, 752], up: false, dur: 2.8, delay: 1.3, left: true },
   // From the lower-right pad: up, right, and up again into the earth
   { d: 'M1440 740 V705 H1531 V647', at: [1531, 647], up: true, dur: 3.2, delay: 2.4 },
 ]
@@ -65,7 +66,20 @@ function earthBars([x, y]: [number, number], up: boolean): string {
 /** Pulse length as a fraction of each trace (pathLength = 1). */
 const PULSE = 0.07
 
-function CircuitTraces({ className = '' }: { className?: string }) {
+function CircuitTraces({
+  className = '',
+  side = 'all',
+  onDark = false,
+}: {
+  className?: string
+  /** "right": only the wires on the right (inner-page banners, whose title sits on the left) */
+  side?: 'all' | 'right'
+  /** Brighter wires for dark photo banners (the default is tuned for the light Home hero) */
+  onDark?: boolean
+}) {
+  const traces = side === 'all' ? TRACES : TRACES.filter((t) => !t.left)
+  const earths = side === 'all' ? EARTHS : EARTHS.filter((e) => !e.left)
+
   return (
     <svg
       viewBox="0 0 1600 900"
@@ -91,15 +105,20 @@ function CircuitTraces({ className = '' }: { className?: string }) {
       </defs>
 
       {/* Wires */}
-      <g stroke="var(--color-brand)" strokeOpacity={0.32} strokeWidth={1.6} strokeLinejoin="round">
-        {[...TRACES, ...EARTHS].map((t) => (
+      <g
+        stroke={onDark ? 'var(--color-brand-lit)' : 'var(--color-brand)'}
+        strokeOpacity={onDark ? 0.6 : 0.32}
+        strokeWidth={onDark ? 1.8 : 1.6}
+        strokeLinejoin="round"
+      >
+        {[...traces, ...earths].map((t) => (
           <path key={t.d} d={t.d} />
         ))}
       </g>
 
       {/* Travelling current pulses (earth wires are short, so their pulse is longer) */}
       <g stroke="var(--color-brand-lit)" strokeWidth={3} strokeLinecap="round" filter="url(#circuit-glow)">
-        {[...TRACES.map((t) => ({ ...t, len: PULSE })), ...EARTHS.map((e) => ({ ...e, len: 0.2 }))].map((t) => (
+        {[...traces.map((t) => ({ ...t, len: PULSE })), ...earths.map((e) => ({ ...e, len: 0.2 }))].map((t) => (
           <path
             key={`pulse-${t.d}`}
             d={t.d}
@@ -114,13 +133,13 @@ function CircuitTraces({ className = '' }: { className?: string }) {
 
       {/* Earth symbols at the ends of the earth wires */}
       <g stroke="var(--color-brand)" strokeOpacity={0.7} strokeWidth={2.2} strokeLinecap="round">
-        {EARTHS.map((e) => (
+        {earths.map((e) => (
           <path key={`earth-${e.d}`} d={earthBars(e.at, e.up)} />
         ))}
       </g>
 
       {/* Contact pads at the inner ends */}
-      {TRACES.map((t, i) => (
+      {traces.map((t, i) => (
         <g key={`pad-${t.d}`}>
           <circle
             cx={t.pad[0]}
@@ -135,18 +154,20 @@ function CircuitTraces({ className = '' }: { className?: string }) {
         </g>
       ))}
 
-      {/* Electrical symbols */}
-      <g stroke="var(--color-brand)" strokeOpacity={0.55} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        {/* Resistor zig-zag on the long run under the video, beside the capacitor (an RC pair).
-            Kept low: near the top it would fall in the fade under the top bar. */}
-        <path d="M870 760 L885 748 L905 772 L925 748 L945 772 L965 748 L975 760 H990" />
+      {/* Electrical symbols — all on the left-hand wires, so only with the full layer */}
+      {side === 'all' && (
+        <g stroke="var(--color-brand)" strokeOpacity={0.55} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+          {/* Coil (inductor) on the long run under the video, beside the capacitor (an LC pair):
+              four rounded loops. Kept low: near the top it would fall in the fade under the top bar. */}
+          <path d="M870 760 H875 A12.5 16 0 0 1 900 760 A12.5 16 0 0 1 925 760 A12.5 16 0 0 1 950 760 A12.5 16 0 0 1 975 760 H990" />
 
-        {/* Capacitor plates across the lower run */}
-        <path d="M1012 744 V776 M1028 744 V776" strokeWidth={2.4} />
+          {/* Capacitor plates across the lower run */}
+          <path d="M1012 744 V776 M1028 744 V776" strokeWidth={2.4} />
 
-        {/* Ground symbol under the bottom-left pad */}
-        <path d="M560 841 V853 M542 853 H578 M549 862 H571 M556 871 H564" />
-      </g>
+          {/* Ground symbol under the bottom-left pad */}
+          <path d="M560 841 V853 M542 853 H578 M549 862 H571 M556 871 H564" />
+        </g>
+      )}
 
       {/* Lightning node just past the lower-right pad */}
       <g transform="translate(1500 740)">

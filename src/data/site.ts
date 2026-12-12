@@ -18,7 +18,7 @@ export const company = {
   poBox: 'P.O. Box 86243, Dubai, UAE',
   phones: ['+971 4 269 2659', '+971 4 572 6926'],
   email: 'info@dynamicdelta.net',
-  hours: 'Mon – Sat · 08:00 – 17:00',
+  hours: 'Mon – Sat · 09:00 – 18:00',
 }
 
 export const nav = [

@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react'
 
 /**
- * Electrical wires in the top bar (Home page, at the top of the page only):
+ * Electrical wires in the top bar (every page, at the top of the page only):
  *   1. from the logo's red band to the menu pill, with a resistor in the middle
  *   2. from the menu pill's right end, a step down just below the bar, then right
  *      to the screen edge, with a second resistor — passing under the phone number

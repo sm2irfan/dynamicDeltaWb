@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import HeroVideo from '../components/HeroVideo'
-import PipeRoute from '../components/PipeRoute'
 import CircuitTraces from '../components/CircuitTraces'
 import TextSpotlight from '../components/TextSpotlight'
 import { Button, Eyebrow, Marquee, Section, SectionHeading, Stat } from '../components/ui'
@@ -135,11 +134,9 @@ function Hero() {
 
 function Intro() {
   return (
-    // Blueprint grid behind; `isolate` lets the pipe route sit between background and content
+    // Blueprint grid behind the content
     <Section className="blueprint relative isolate overflow-hidden">
-      <PipeRoute variant="snake" className="absolute inset-0 -z-10 h-full w-full opacity-80" />
-      {/* data-pipe-grid: the pipe threads between these two columns */}
-      <div data-pipe-grid className="grid gap-16 pb-10 lg:grid-cols-2 lg:gap-24 lg:pb-16">
+      <div className="grid gap-16 pb-10 lg:grid-cols-2 lg:gap-24 lg:pb-16">
         <Reveal>
           <SectionHeading eyebrow="Who We Are">
             A single group,
@@ -317,7 +314,6 @@ function FeaturedProjects() {
 
   return (
     <Section className="blueprint relative isolate overflow-hidden">
-      <PipeRoute variant="b" className="absolute inset-0 -z-10 h-full w-full opacity-70" />
 
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <Reveal>

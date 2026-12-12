@@ -45,8 +45,8 @@ function Navbar() {
         }`}
       >
         <div ref={barRef} className="relative mx-auto flex max-w-[88rem] items-center justify-between px-6 py-5 md:px-10">
-          {/* Home only, at the top of the page: wires with resistors linking logo → menu → screen edge */}
-          <NavCircuit containerRef={barRef} visible={pathname === '/' && !scrolled && !menuOpen} />
+          {/* Every page, at the top of the page: wires with resistors linking logo → menu → screen edge */}
+          <NavCircuit containerRef={barRef} visible={!scrolled && !menuOpen} />
           {/* White tagline only while the bar is clear over an inner page's dark hero;
               the light scrolled bar, the light Home hero and the open menu all get red. */}
           <Logo onDark={pathname !== '/' && !scrolled && !menuOpen} />

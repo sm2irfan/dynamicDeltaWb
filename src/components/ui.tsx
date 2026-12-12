@@ -2,9 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useParallax } from '../hooks/useParallax'
 import TextSpotlight from './TextSpotlight'
+import CircuitTraces from './CircuitTraces'
 
 /* ----------------------------- Section shell ---------------------------- */
 
+/**
+ * Page section. Every light section gets the faint blueprint grid behind it
+ * (`.grid-lines`; dark and already-blueprint sections keep their own).
+ */
 export function Section({
   children,
   className = '',
@@ -14,8 +19,12 @@ export function Section({
   className?: string
   id?: string
 }) {
+  const ownGrid = /\b(section-dark|blueprint)\b/.test(className)
   return (
-    <section id={id} className={`px-6 py-24 md:px-10 md:py-32 ${className}`}>
+    <section
+      id={id}
+      className={`relative isolate px-6 py-24 md:px-10 md:py-32 ${ownGrid ? '' : 'grid-lines'} ${className}`}
+    >
       <div className="mx-auto max-w-7xl">{children}</div>
     </section>
   )
@@ -208,6 +217,11 @@ export function PageHero({
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/50" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-transparent to-transparent" />
+
+        {/* MEP / electrical layer, as on the Home page: blueprint grid, and circuit wires
+            with running current on the right side (away from the title) — tablet and up */}
+        <div className="blueprint-lines on-dark absolute inset-0" />
+        <CircuitTraces side="right" onDark className="absolute inset-0 hidden h-full w-full md:block" />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-6 pb-20 md:px-10">

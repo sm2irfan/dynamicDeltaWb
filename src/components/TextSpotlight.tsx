@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, useEffect, useRef, type ReactElement, type ReactNode } from 'react'
 
 /** Spotlight circle size (px) when fully open, and how smoothly it follows / opens. */
 const RADIUS = 75
@@ -88,17 +88,19 @@ function TextSpotlight({
   }, [])
 
   const { className = '', children: content } = children.props
-  // The heading's top/bottom margins sit outside this wrapper; the copy must not repeat
-  // them, or its letters would be shifted down. Side margins (e.g. mx-auto centring) are
-  // kept — they place the copy exactly like the original.
-  const copyClass = className
-    .split(/\s+/)
-    .filter((c) => !/(^|:)-?m[tby]?-/.test(c))
-    .join(' ')
+  // The heading's top/bottom margins move onto this wrapper, so the heading and its
+  // copy both sit flush at the wrapper's top — identical positions wherever the heading
+  // is placed. (Leaving them on the heading broke alignment inside flex columns, where
+  // margins stay inside the wrapper instead of collapsing through it.) Side margins
+  // (e.g. mx-auto centring) stay on the heading and its copy.
+  const isVerticalMargin = (c: string) => /(^|:)-?m[tby]?-/.test(c)
+  const tokens = className.split(/\s+/).filter(Boolean)
+  const wrapMargins = tokens.filter(isVerticalMargin).join(' ')
+  const copyClass = tokens.filter((c) => !isVerticalMargin(c)).join(' ')
 
   return (
-    <div ref={wrapRef} className="relative" data-cursor-hide>
-      {children}
+    <div ref={wrapRef} className={`relative ${wrapMargins}`} data-cursor-hide>
+      {cloneElement(children, { className: copyClass })}
       {/* The copy shown inside the circle: same classes → same size and wrapping;
           every letter forced to white (incl. the red "the"); on a red background */}
       <div
